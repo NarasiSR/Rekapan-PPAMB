@@ -10,6 +10,8 @@
       --card: #ffffff;
       --primary: #1e40af;
       --primary-hover: #1d4ed8;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -18,6 +20,9 @@
       --warn-bg: #fff7ed;
       --warn-border: #fdba74;
       --warn-text: #9a3412;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e3a8a;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body {
@@ -25,14 +30,14 @@
       background: var(--bg); color: var(--text);
     }
     .container { max-width: 680px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 20px; }
+    header { text-align: center; margin-bottom: 18px; }
     header h1 { font-size: 1.4rem; margin: 0 0 6px; color: var(--primary); }
     header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
     .search-box {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
     input[type="text"], select {
@@ -70,16 +75,48 @@
       color: var(--warn-text); border-radius: 10px; padding: 12px; margin-top: 10px;
       font-size: 0.9rem; line-height: 1.5;
     }
+    .info-card {
+      background: var(--info-bg); border: 1px solid var(--info-border);
+      color: var(--info-text); border-radius: 14px; padding: 16px; margin-top: 18px;
+      font-size: 0.89rem; line-height: 1.55;
+    }
+    .info-card h2 {
+      font-size: 1rem; margin: 0 0 8px; color: var(--primary);
+    }
+    .info-card ol {
+      margin: 0 0 12px; padding-left: 20px;
+    }
+    .info-card li { margin-bottom: 5px; }
+    .note-extra {
+      background: #ffffff; border: 1px solid var(--info-border);
+      border-radius: 10px; padding: 11px 13px; margin-top: 10px;
+      color: var(--text); font-size: 0.88rem; line-height: 1.5;
+    }
+    .action-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    }
     .btn-link {
-      display: inline-block; margin-top: 10px; padding: 9px 14px;
+      display: inline-block; padding: 9px 14px;
       background: var(--primary); color: #fff; text-decoration: none;
       border-radius: 8px; font-size: 0.88rem; font-weight: 600;
     }
+    .btn-link:hover { background: var(--primary-hover); }
+    .btn-wa {
+      display: inline-block; padding: 9px 14px;
+      background: var(--wa); color: #fff; text-decoration: none;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+    .btn-wa:hover { background: var(--wa-hover); }
     .meta { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
     .summary {
       background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
       padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.92rem;
     }
+    .btn-refresh {
+      background: transparent; color: var(--primary); border: 1px solid var(--primary);
+      padding: 8px 14px; font-size: 0.85rem; margin-top: 8px;
+    }
+    .btn-refresh:hover { background: #eff6ff; }
   </style>
 </head>
 <body>
@@ -105,10 +142,34 @@
     <div id="result">
       <div class="status">Memuat database dari Google Sheets...</div>
     </div>
+
+    <div class="info-card">
+      <h2>📌 Catatan Penting</h2>
+      <ol>
+        <li>Nama yang tertera adalah Insan Asrama (IA) yang tidak mengikuti PPAMB karena suatu alasan, namun tidak mengerjakan tugas pengganti.</li>
+        <li>Bagi IA yang tidak mengikuti PPAMB dan masih berharap nilai PPAMB bagus, diwajibkan mengerjakan tugas pengganti.</li>
+        <li>Jika sampai batas waktu yang ditentukan Insan Asrama tidak mengerjakan tugas pengganti, maka nilai PPAMB untuk kegiatan tersebut akan <b>0</b>.</li>
+        <li>Jika ada yang ingin ditanyakan, harap menghubungi <b>Lini Biro Administrasi Riset dan Data (BARISTA)</b>.</li>
+      </ol>
+
+      <div class="note-extra">
+        <b>Sudah hadir tapi lupa presensi?</b><br>
+        Silakan masuk ke link tugas pengganti di bawah ini dan lampirkan <b>bukti dokumentasi</b> sebagai file pendukung. Jika data kamu sudah diperbarui/diverifikasi, silakan <b>refresh halaman ini</b> (nama kamu akan otomatis terhapus dari daftar).
+      </div>
+
+      <div class="action-row">
+        <a class="btn-link" href="https://ipb.link/penugasan-pengganti-ia" target="_blank">Link Tugas Pengganti →</a>
+        <a class="btn-wa" href="https://wa.me/6281312505128" target="_blank">Hubungi BARISTA (WhatsApp)</a>
+      </div>
+      <div class="meta" style="margin-top:8px;">
+        Ada kendala atau keluhan? Langsung chat ke WhatsApp BARISTA: <b>0813-1250-5128</b>
+      </div>
+    </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyzMS6r8H9aJJ-3gnbvNB_WaSaJXU__4dd3yCFrLgteh3NagXFy-Q8copsz1zuv1NzITw/exec";
+    const DEFAULT_TASK_LINK = "https://ipb.link/penugasan-pengganti-ia";
     const BULAN_GANJIL = ["agustus", "ags", "september", "sept", "sep", "oktober", "okt", "november", "nov", "desember", "des"];
     const BULAN_GENAP = ["januari", "jan", "februari", "feb", "maret", "mar", "april", "apr", "mei", "juni", "jun"];
 
@@ -121,9 +182,9 @@
         const json = await res.json();
         allData = json.data || [];
 
-        // Isi autocomplete nama
         const uniqueNames = [...new Set(allData.map(item => item.nama))].sort();
         const datalist = document.getElementById("daftar-ia");
+        datalist.innerHTML = "";
         uniqueNames.forEach(n => {
           const opt = document.createElement("option");
           opt.value = n;
@@ -173,10 +234,13 @@
         <div class="summary">
           Ditemukan <b>${matches.length} kegiatan</b> yang belum presensi / belum ada tugas pengganti untuk <b>${first.nama}</b>
           ${first.nim ? `(${first.nim})` : ""} ${first.gedung ? `— Gedung ${first.gedung} / Lorong ${first.lorong} / Kamar ${first.kamar}` : ""}.
+          <br>
+          <button class="btn-refresh" onclick="location.reload()">↻ Refresh Data Terbaru</button>
         </div>
       `;
 
       matches.forEach(item => {
+        const targetLink = item.link || DEFAULT_TASK_LINK;
         html += `
           <div class="card">
             <span class="badge">${item.bulan}</span>
@@ -185,7 +249,9 @@
             <div class="warn-box">
               <b>Apa yang harus dilakukan:</b><br>
               ${item.instruksi}
-              ${item.link ? `<br><a class="btn-link" href="${item.link}" target="_blank">Kumpul Tugas di Sini →</a>` : ""}
+              <div class="action-row">
+                <a class="btn-link" href="${targetLink}" target="_blank">Kumpul Tugas di Sini →</a>
+              </div>
             </div>
           </div>
         `;
