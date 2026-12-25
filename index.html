@@ -16,6 +16,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
       --ok-text: #065f46;
       --warn-bg: #fff7ed;
       --warn-border: #fdba74;
@@ -29,217 +30,226 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body {
-      margin: 0; padding: 20px 14px 48px;
+      margin: 0; padding: 18px 14px 48px;
       background: var(--bg); color: var(--text);
     }
-    .container { max-width: 680px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 16px; }
-    header h1 { font-size: 1.45rem; margin: 0 0 6px; color: var(--primary); }
-    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .container { max-width: 640px; margin: 0 auto; }
 
-    /* Countdown */
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.38rem; margin: 0 0 6px; color: var(--primary); }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+    /* Countdown Ringkas */
     .countdown-card {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: #ffffff; border-radius: 14px; padding: 16px;
-      text-align: center; margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.2);
+      color: #ffffff; border-radius: 14px; padding: 14px 12px;
+      text-align: center; margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.18);
     }
     .countdown-title {
-      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;
-      opacity: 0.9; margin-bottom: 4px; font-weight: 600;
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px;
+      opacity: 0.92; margin-bottom: 2px; font-weight: 600;
     }
-    .countdown-sub {
-      font-size: 0.92rem; margin-bottom: 12px; opacity: 0.95;
-    }
+    .countdown-sub { font-size: 0.86rem; margin-bottom: 10px; opacity: 0.95; }
     .countdown-grid {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      max-width: 420px; margin: 0 auto;
+      max-width: 380px; margin: 0 auto;
     }
     .cd-box {
       background: rgba(255, 255, 255, 0.16);
-      border-radius: 10px; padding: 10px 6px;
-      backdrop-filter: blur(4px);
+      border-radius: 10px; padding: 8px 4px;
     }
-    .cd-num { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
-    .cd-label { font-size: 0.72rem; opacity: 0.88; margin-top: 3px; }
+    .cd-num { font-size: 1.25rem; font-weight: 700; line-height: 1.1; }
+    .cd-label { font-size: 0.7rem; opacity: 0.9; margin-top: 2px; }
 
-    /* Info Card (Catatan Penting) */
-    .info-card {
-      background: var(--info-bg); border: 1px solid var(--info-border);
-      color: var(--info-text); border-radius: 14px; padding: 16px;
-      margin-bottom: 16px; font-size: 0.89rem; line-height: 1.55;
-    }
-    .info-card h2 {
-      font-size: 1rem; margin: 0 0 8px; color: var(--primary);
-    }
-    .info-card ol { margin: 0 0 12px; padding-left: 20px; }
-    .info-card li { margin-bottom: 5px; }
-    .note-extra {
-      background: #ffffff; border: 1px solid var(--info-border);
-      border-radius: 10px; padding: 11px 13px; margin-top: 10px;
-      color: var(--text); font-size: 0.88rem; line-height: 1.5;
-    }
-    .note-siami {
-      background: #fefce8; border: 1px solid #fde047;
-      border-radius: 10px; padding: 11px 13px; margin-top: 10px;
-      color: #854d0e; font-size: 0.88rem; line-height: 1.5;
-    }
-    .note-siami a { color: #1e40af; font-weight: 600; }
-
-    /* Search */
+    /* Search Box (Utama - tepat di bawah countdown) */
     .search-box {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
+      border-radius: 14px; padding: 14px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+    .search-label {
+      display: block; font-size: 0.84rem; font-weight: 600;
+      color: var(--text); margin-bottom: 8px;
     }
     .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type="text"], select {
-      padding: 12px 14px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 0.95rem; outline: none;
+    input[type="text"] {
+      flex: 1 1 200px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; outline: none; text-transform: uppercase;
     }
-    input[type="text"] { flex: 1 1 240px; }
-    select { flex: 0 0 auto; background: #fff; }
-    input[type="text"]:focus, select:focus { border-color: var(--primary); }
+    input[type="text"]:focus { border-color: var(--primary); }
     button {
-      padding: 12px 18px; border: none; border-radius: 10px;
+      padding: 12px 20px; border: none; border-radius: 10px;
       background: var(--primary); color: #fff; font-weight: 600;
       cursor: pointer; font-size: 0.95rem;
     }
     button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .search-hint {
+      font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.4;
+    }
+
+    /* Loading Spinner */
     .status {
-      text-align: center; padding: 18px; color: var(--muted); font-size: 0.92rem;
+      text-align: center; padding: 20px 14px; color: var(--muted); font-size: 0.9rem;
+    }
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid #cbd5e1;
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Cards & Result */
+    .summary {
+      background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);
+      padding: 13px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.5;
     }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      border-radius: 14px; padding: 15px; margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .card-ok {
-      background: var(--ok-bg); border-color: #a7f3d0; color: var(--ok-text);
-      text-align: center; padding: 24px 16px;
+      background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text);
+      text-align: center; padding: 22px 16px;
     }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 600; background: #eff6ff; color: var(--primary);
-      margin-bottom: 8px;
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; background: #eff6ff; color: var(--primary);
+      margin-bottom: 6px;
     }
+    .meta { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
     .warn-box {
       background: var(--warn-bg); border: 1px solid var(--warn-border);
-      color: var(--warn-text); border-radius: 10px; padding: 12px; margin-top: 10px;
-      font-size: 0.9rem; line-height: 1.5;
+      color: var(--warn-text); border-radius: 10px; padding: 11px 12px; margin-top: 10px;
+      font-size: 0.88rem; line-height: 1.5;
     }
-    .action-row {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+    .siami-pill {
+      margin-top: 8px; padding: 8px 10px;
+      background: #fefce8; border: 1px solid #fde047;
+      border-radius: 8px; color: #854d0e; font-size: 0.84rem;
     }
-    .btn-link {
-      display: inline-block; padding: 9px 14px;
-      background: var(--primary); color: #fff; text-decoration: none;
-      border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-link, .btn-wa {
+      display: inline-block; padding: 9px 14px; color: #fff;
+      text-decoration: none; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
     }
+    .btn-link { background: var(--primary); }
     .btn-link:hover { background: var(--primary-hover); }
-    .btn-wa {
-      display: inline-block; padding: 9px 14px;
-      background: var(--wa); color: #fff; text-decoration: none;
-      border-radius: 8px; font-size: 0.88rem; font-weight: 600;
-    }
+    .btn-wa { background: var(--wa); }
     .btn-wa:hover { background: var(--wa-hover); }
-    .meta { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
-    .summary {
-      background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);
-      padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.92rem;
-    }
     .btn-refresh {
       background: transparent; color: var(--primary); border: 1px solid var(--primary);
-      padding: 8px 14px; font-size: 0.85rem; margin-top: 8px;
+      padding: 7px 12px; font-size: 0.82rem; margin-top: 8px;
     }
     .btn-refresh:hover { background: #eff6ff; }
+
+    /* Accordion Catatan Penting */
+    details.info-card {
+      background: var(--info-bg); border: 1px solid var(--info-border);
+      color: var(--info-text); border-radius: 14px; padding: 14px 16px;
+      margin-top: 14px; font-size: 0.88rem; line-height: 1.55;
+    }
+    details.info-card summary {
+      font-weight: 700; font-size: 0.96rem; color: var(--primary);
+      cursor: pointer; list-style: none; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    details.info-card summary::-webkit-details-marker { display: none; }
+    details.info-card summary::after { content: "▾"; font-size: 1rem; }
+    details[open].info-card summary::after { content: "▴"; }
+    .info-body { margin-top: 12px; }
+    .info-body ol { margin: 0 0 10px; padding-left: 18px; }
+    .info-body li { margin-bottom: 5px; }
+    .sub-box {
+      background: #ffffff; border: 1px solid var(--info-border);
+      border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+      color: var(--text); font-size: 0.85rem; line-height: 1.5;
+    }
+    .sub-box a { color: var(--primary); font-weight: 600; }
+    .footer-help {
+      text-align: center; margin-top: 18px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Cek Presensi & Tugas Pengganti IA 63</h1>
-      <p>Masukkan Nama atau NIM untuk melihat kegiatan yang belum presensi & belum ada tugas pengganti.</p>
+      <p>Portal cek status kegiatan PPAMB Semester 1 (Agustus–Desember 2026).</p>
     </header>
 
-    <!-- HITUNG MUNDUR DEADLINE -->
-    <div class="countdown-card" id="countdown-wrapper">
-      <div class="countdown-title">⏳ Batas Akhir Pengerjaan Semester 1</div>
-      <div class="countdown-sub">Deadline: <b>31 Januari 2027, pukul 23.59 WIB</b></div>
+    <!-- 1. COUNTDOWN DEADLINE -->
+    <div class="countdown-card">
+      <div class="countdown-title">⏳ Batas Akhir Pengerjaan Semester 1 (Ags–Des)</div>
+      <div class="countdown-sub">Deadline: <b>31 Januari 2027, 23.59 WIB</b></div>
       <div class="countdown-grid" id="countdown-grid">
-        <div class="cd-box"><div class="cd-num" id="cd-days">00</div><div class="cd-label">Hari</div></div>
-        <div class="cd-box"><div class="cd-num" id="cd-hours">00</div><div class="cd-label">Jam</div></div>
-        <div class="cd-box"><div class="cd-num" id="cd-minutes">00</div><div class="cd-label">Menit</div></div>
-        <div class="cd-box"><div class="cd-num" id="cd-seconds">00</div><div class="cd-label">Detik</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-days">--</div><div class="cd-label">Hari</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-hours">--</div><div class="cd-label">Jam</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-minutes">--</div><div class="cd-label">Menit</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-seconds">--</div><div class="cd-label">Detik</div></div>
       </div>
+      <noscript><div style="margin-top:8px;font-size:0.84rem;">Aktifkan JavaScript di browser untuk melihat hitung mundur langsung.</div></noscript>
     </div>
 
-    <!-- CATATAN PENTING (DI BAWAH JUDUL) -->
-    <div class="info-card">
-      <h2>📌 Catatan Penting</h2>
-      <ol>
-        <li>Nama yang tertera adalah Insan Asrama (IA) yang tidak mengikuti PPAMB karena suatu alasan, namun tidak mengerjakan tugas pengganti.</li>
-        <li>Bagi IA yang tidak mengikuti PPAMB dan masih berharap nilai PPAMB bagus, diwajibkan mengerjakan tugas pengganti.</li>
-        <li>Jika sampai batas waktu yang ditentukan Insan Asrama tidak mengerjakan tugas pengganti, maka nilai PPAMB untuk kegiatan tersebut akan <b>0</b>.</li>
-        <li>Jika ada yang ingin ditanyakan, harap menghubungi <b>Lini Biro Administrasi Riset dan Data (BARISTA)</b>.</li>
-      </ol>
-
-      <div class="note-siami">
-        <b>🔔 Khusus Kegiatan Alumni Insight & SADAR:</b><br>
-        Akan ada <b>pembukaan presensi ulang</b> di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. Jadi bagi yang hadir namun lupa presensi pada kegiatan <b>Alumni Insight</b> maupun <b>SADAR</b>, bisa langsung melakukan presensi ulang di SIAMI.
-      </div>
-
-      <div class="note-extra">
-        <b>Sudah hadir tapi lupa presensi (kegiatan lainnya)?</b><br>
-        Silakan masuk ke link tugas pengganti di bawah ini dan lampirkan <b>bukti dokumentasi</b> sebagai file pendukung. Jika data kamu sudah diperbarui/diverifikasi, silakan <b>refresh halaman ini</b> (nama kamu akan otomatis terhapus dari daftar).
-      </div>
-
-      <div class="action-row">
-        <a class="btn-link" href="https://ipb.link/penugasan-pengganti-ia" target="_blank">Link Tugas Pengganti →</a>
-        <a class="btn-wa" href="https://wa.me/6281312505128" target="_blank">Hubungi BARISTA (WhatsApp)</a>
-      </div>
-      <div class="meta" style="margin-top:8px;">
-        Ada kendala atau keluhan? Langsung chat ke WhatsApp BARISTA: <b>0813-1250-5128</b>
-      </div>
-    </div>
-
-    <!-- KOTAK PENCARIAN -->
+    <!-- 2. KOTAK PENCARIAN (UTAMA) -->
     <div class="search-box">
+      <label class="search-label" for="nim-input">Masukkan NIM Lengkap (contoh: M0401261038)</label>
       <div class="search-row">
-        <input type="text" id="keyword" placeholder="Ketik Nama Lengkap atau NIM..." list="daftar-ia" />
-        <datalist id="daftar-ia"></datalist>
-        <select id="filter-semester">
-          <option value="ALL">Semua Bulan</option>
-          <option value="GANJIL">Ganjil (Ags–Des)</option>
-          <option value="GENAP">Genap (Jan–Jun)</option>
-        </select>
-        <button onclick="cariData()">Cek</button>
+        <input type="text" id="nim-input" placeholder="Ketik 11 digit NIM..." maxlength="15" autocomplete="off" />
+        <button id="btn-cek" onclick="cekNIM()">Cek Status</button>
+      </div>
+      <div class="search-hint">
+        Untuk menjaga privasi, pencarian hanya menggunakan <b>NIM lengkap</b>. Data diambil langsung dari Google Sheets BARISTA secara <i>real-time</i>.
       </div>
     </div>
 
-    <div id="result">
-      <div class="status">Memuat database dari Google Sheets...</div>
+    <!-- 3. HASIL PENCARIAN -->
+    <div id="result"></div>
+
+    <!-- 4. CATATAN PENTING (BISA DIBUKA/TUTUP) -->
+    <details class="info-card" open>
+      <summary>📌 Catatan Penting & Alur Lupa Presensi</summary>
+      <div class="info-body">
+        <ol>
+          <li>Nama yang tercantum adalah Insan Asrama (IA) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
+          <li>Untuk menjaga nilai PPAMB tetap baik, IA wajib menyelesaikan tugas pengganti sebelum tenggat waktu <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1 (Ags–Des).</li>
+          <li>Jika melewati batas waktu yang ditentukan, nilai PPAMB untuk kegiatan tersebut akan menjadi <b>0</b>.</li>
+        </ol>
+
+        <div class="sub-box">
+          <b>🔔 Sudah hadir tapi lupa presensi?</b>
+          <ul style="margin:6px 0 0; padding-left:18px;">
+            <li><b>Alumni Insight & SADAR:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. Silakan langsung presensi ulang di sana.</li>
+            <li><b>Kegiatan lainnya:</b> Masuk ke <a href="https://ipb.link/penugasan-pengganti-ia" target="_blank">Form Tugas Pengganti</a> dan lampirkan <b>bukti dokumentasi</b> sebagai file pendukung. Setelah diverifikasi, silakan <i>refresh</i> halaman ini.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5. SATU TOMBOL BANTUAN WHATSAPP -->
+    <div class="footer-help">
+      <a class="btn-wa" id="wa-global" href="https://wa.me/6281312505128" target="_blank">💬 Tanya / Lapor Kendala ke BARISTA</a>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyzMS6r8H9aJJ-3gnbvNB_WaSaJXU__4dd3yCFrLgteh3NagXFy-Q8copsz1zuv1NzITw/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyuU7KBjGMMpJcWd3zULWN3RNTe_jNGd8GtqG6V4IQUdJ9jtK9GLVy24NJcXCBNM8-nug/exec";
     const DEFAULT_TASK_LINK = "https://ipb.link/penugasan-pengganti-ia";
     const DEADLINE_ISO = "2027-01-31T23:59:59+07:00";
-    const BULAN_GANJIL = ["agustus", "ags", "september", "sept", "sep", "oktober", "okt", "november", "nov", "desember", "des"];
-    const BULAN_GENAP = ["januari", "jan", "februari", "feb", "maret", "mar", "april", "apr", "mei", "juni", "jun"];
-
-    let allData = [];
+    const WA_NUMBER = "6281312505128";
 
     function updateCountdown() {
       const target = new Date(DEADLINE_ISO).getTime();
-      const now = new Date().getTime();
+      const now = Date.now();
       const diff = target - now;
 
       if (diff <= 0) {
         document.getElementById("countdown-grid").innerHTML =
-          `<div style="grid-column: 1 / -1; font-weight:700; padding:8px; background:rgba(255,255,255,0.2); border-radius:10px;">⛔ Waktu pengerjaan Semester 1 telah berakhir.</div>`;
+          `<div style="grid-column: 1 / -1; font-weight:700; padding:8px; background:rgba(255,255,255,0.2); border-radius:10px;">⛔ Batas waktu Semester 1 telah berakhir.</div>`;
         return;
       }
 
@@ -257,99 +267,88 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    async function loadData() {
+    async function cekNIM() {
+      const inputEl = document.getElementById("nim-input");
+      const btn = document.getElementById("btn-cek");
       const resDiv = document.getElementById("result");
+      const nim = inputEl.value.trim().toUpperCase();
+
+      if (nim.length < 8) {
+        resDiv.innerHTML = `<div class="card" style="color:#9a3412;background:#fff7ed;border-color:#fdba74;">Mohon masukkan <b>NIM lengkap</b> dengan benar (contoh: M0401261038).</div>`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mengecek...";
+      resDiv.innerHTML = `<div class="status"><div class="spinner"></div>Mengecek data untuk NIM <b>${nim}</b>...</div>`;
+
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(`${API_URL}?nim=${encodeURIComponent(nim)}`);
+        if (!res.ok) throw new Error("Network error");
         const json = await res.json();
-        allData = json.data || [];
+        const matches = json.data || [];
 
-        const uniqueNames = [...new Set(allData.map(item => item.nama))].sort();
-        const datalist = document.getElementById("daftar-ia");
-        datalist.innerHTML = "";
-        uniqueNames.forEach(n => {
-          const opt = document.createElement("option");
-          opt.value = n;
-          datalist.appendChild(opt);
-        });
+        if (matches.length === 0) {
+          const waMsg = encodeURIComponent(`Halo BARISTA, saya ingin memastikan status presensi PPAMB untuk NIM: ${nim}.`);
+          document.getElementById("wa-global").href = `https://wa.me/${WA_NUMBER}?text=${waMsg}`;
 
-        resDiv.innerHTML = `<div class="status">Data siap! Ketik <b>Nama</b> atau <b>NIM</b> kamu di atas lalu klik <b>Cek</b>.</div>`;
-      } catch (err) {
-        resDiv.innerHTML = `<div class="card" style="color:#991b1b;">Gagal memuat data. Pastikan URL Apps Script sudah benar dan akses diset ke <b>Siapa saja (Anyone)</b>.</div>`;
-      }
-    }
+          resDiv.innerHTML = `
+            <div class="card card-ok">
+              <h3 style="margin:0 0 6px;">Aman & Tidak Ada Tunggakan! ✅</h3>
+              <p style="margin:0; font-size:0.9rem;">Tidak ditemukan tunggakan presensi maupun tugas pengganti untuk NIM <b>${nim}</b>.</p>
+              <p style="margin:8px 0 0; font-size:0.8rem; opacity:0.85;">Pastikan NIM yang kamu ketik sudah sesuai dengan data di SIAMI/Asrama.</p>
+            </div>`;
+          return;
+        }
 
-    function cocokSemester(bulanStr, mode) {
-      if (mode === "ALL") return true;
-      const b = (bulanStr || "").toLowerCase();
-      if (mode === "GANJIL") return BULAN_GANJIL.some(x => b.includes(x));
-      if (mode === "GENAP") return BULAN_GENAP.some(x => b.includes(x));
-      return true;
-    }
+        const first = matches[0];
+        const waMsg = encodeURIComponent(`Halo BARISTA, saya ${first.nama} (${first.nim}, Gedung ${first.gedung}) ingin bertanya terkait tunggakan presensi PPAMB (${matches.length} kegiatan).`);
+        document.getElementById("wa-global").href = `https://wa.me/${WA_NUMBER}?text=${waMsg}`;
 
-    function cariData() {
-      const q = document.getElementById("keyword").value.trim().toLowerCase();
-      const sem = document.getElementById("filter-semester").value;
-      const resDiv = document.getElementById("result");
-
-      if (q.length < 3) {
-        resDiv.innerHTML = `<div class="status">Ketik minimal 3 huruf dari Nama atau NIM kamu.</div>`;
-        return;
-      }
-
-      const matches = allData.filter(item =>
-        (item.nama.toLowerCase().includes(q) || item.nim.toLowerCase().includes(q)) &&
-        cocokSemester(item.bulan, sem)
-      );
-
-      if (matches.length === 0) {
-        resDiv.innerHTML = `
-          <div class="card card-ok">
-            <h3 style="margin:0 0 6px;">Aman & Sudah Lengkap! ✅</h3>
-            <p style="margin:0; font-size:0.92rem;">Tidak ditemukan tunggakan presensi maupun tugas pengganti untuk pencarian <b>"${q}"</b>.</p>
-          </div>`;
-        return;
-      }
-
-      const first = matches[0];
-      let html = `
-        <div class="summary">
-          Ditemukan <b>${matches.length} kegiatan</b> yang belum presensi / belum ada tugas pengganti untuk <b>${first.nama}</b>
-          ${first.nim ? `(${first.nim})` : ""} ${first.gedung ? `— Gedung ${first.gedung} / Lorong ${first.lorong} / Kamar ${first.kamar}` : ""}.
-          <br>
-          <button class="btn-refresh" onclick="location.reload()">↻ Refresh Data Terbaru</button>
-        </div>
-      `;
-
-      matches.forEach(item => {
-        const targetLink = item.link || DEFAULT_TASK_LINK;
-        const kegLower = item.kegiatan.toLowerCase();
-        const isSiamiOpen = kegLower.includes("alumni") || kegLower.includes("sadar") || kegLower === "ai";
-        html += `
-          <div class="card">
-            <span class="badge">${item.bulan}</span>
-            <h3 style="margin:0 0 4px; font-size:1.05rem;">${item.kegiatan}</h3>
-            <div class="meta">Status: Belum presensi & belum ada tugas pengganti</div>
-            <div class="warn-box">
-              <b>Apa yang harus dilakukan:</b><br>
-              ${item.instruksi}
-              ${isSiamiOpen ? `<div style="margin-top:8px; padding:8px 10px; background:#fefce8; border:1px solid #fde047; border-radius:8px; color:#854d0e; font-size:0.86rem;">💡 Khusus kegiatan ini akan ada pembukaan presensi ulang di <b>siami.ipb.ac.id</b>.</div>` : ""}
-              <div class="action-row">
-                <a class="btn-link" href="${targetLink}" target="_blank">Kumpul Tugas di Sini →</a>
-              </div>
-            </div>
+        let html = `
+          <div class="summary">
+            Ditemukan <b>${matches.length} kegiatan</b> belum tercatat presensi / tugas pengganti untuk:<br>
+            <b>${first.nama}</b> (${first.nim}) ${first.gedung ? `— Gedung ${first.gedung} / Lorong ${first.lorong} / Kamar ${first.kamar}` : ""}
+            <br>
+            <button class="btn-refresh" onclick="cekNIM()">↻ Refresh Data Terbaru</button>
           </div>
         `;
-      });
 
-      resDiv.innerHTML = html;
+        matches.forEach(item => {
+          const targetLink = item.link || DEFAULT_TASK_LINK;
+          const kegLower = item.kegiatan.toLowerCase();
+          const isSiami = kegLower.includes("alumni") || kegLower.includes("sadar") || kegLower === "ai";
+
+          html += `
+            <div class="card">
+              <span class="badge">${item.bulan}</span>
+              <h3 style="margin:0 0 2px; font-size:1.05rem;">${item.kegiatan}</h3>
+              <div class="meta">Status: Belum presensi & belum ada tugas pengganti</div>
+              <div class="warn-box">
+                <b>Tindak lanjut:</b><br>
+                ${item.instruksi}
+                ${isSiami ? `<div class="siami-pill">💡 Khusus kegiatan ini akan ada pembukaan presensi ulang di <b>siami.ipb.ac.id</b>.</div>` : ""}
+                <div class="action-row">
+                  <a class="btn-link" href="${targetLink}" target="_blank">Kumpul Tugas di Sini →</a>
+                  ${isSiami ? `<a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        resDiv.innerHTML = html;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat data. Periksa koneksi internetmu atau coba lagi beberapa saat lagi.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Cek Status";
+      }
     }
 
-    document.getElementById("keyword").addEventListener("keypress", function(e) {
-      if (e.key === "Enter") cariData();
+    document.getElementById("nim-input").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") cekNIM();
     });
-
-    loadData();
   </script>
 </body>
 </html>
