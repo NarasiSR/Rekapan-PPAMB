@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Presensi & Tugas Pengganti IA 63</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 20px 14px 48px;
+      background: var(--bg); color: var(--text);
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; }
+    header h1 { font-size: 1.4rem; margin: 0 0 6px; color: var(--primary); }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .search-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], select {
+      padding: 12px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; outline: none;
+    }
+    input[type="text"] { flex: 1 1 240px; }
+    select { flex: 0 0 auto; background: #fff; }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); }
+    button {
+      padding: 12px 18px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 600;
+      cursor: pointer; font-size: 0.95rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    .status {
+      text-align: center; padding: 18px; color: var(--muted); font-size: 0.92rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-ok {
+      background: var(--ok-bg); border-color: #a7f3d0; color: var(--ok-text);
+      text-align: center; padding: 24px 16px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; background: #eff6ff; color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .warn-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      color: var(--warn-text); border-radius: 10px; padding: 12px; margin-top: 10px;
+      font-size: 0.9rem; line-height: 1.5;
+    }
+    .btn-link {
+      display: inline-block; margin-top: 10px; padding: 9px 14px;
+      background: var(--primary); color: #fff; text-decoration: none;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+    .meta { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+    .summary {
+      background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cek Presensi & Tugas Pengganti IA 63</h1>
+      <p>Masukkan Nama atau NIM untuk melihat kegiatan yang belum presensi & belum ada tugas pengganti.</p>
+    </header>
+
+    <div class="search-box">
+      <div class="search-row">
+        <input type="text" id="keyword" placeholder="Ketik Nama Lengkap atau NIM..." list="daftar-ia" />
+        <datalist id="daftar-ia"></datalist>
+        <select id="filter-semester">
+          <option value="ALL">Semua Bulan</option>
+          <option value="GANJIL">Ganjil (Ags–Des)</option>
+          <option value="GENAP">Genap (Jan–Jun)</option>
+        </select>
+        <button onclick="cariData()">Cek</button>
+      </div>
+    </div>
+
+    <div id="result">
+      <div class="status">Memuat database dari Google Sheets...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "PASTE_URL_APPS_SCRIPT_DI_SINI";
+    const BULAN_GANJIL = ["agustus", "ags", "september", "sept", "sep", "oktober", "okt", "november", "nov", "desember", "des"];
+    const BULAN_GENAP = ["januari", "jan", "februari", "feb", "maret", "mar", "april", "apr", "mei", "juni", "jun"];
+
+    let allData = [];
+
+    async function loadData() {
+      const resDiv = document.getElementById("result");
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        allData = json.data || [];
+
+        // Isi autocomplete nama
+        const uniqueNames = [...new Set(allData.map(item => item.nama))].sort();
+        const datalist = document.getElementById("daftar-ia");
+        uniqueNames.forEach(n => {
+          const opt = document.createElement("option");
+          opt.value = n;
+          datalist.appendChild(opt);
+        });
+
+        resDiv.innerHTML = `<div class="status">Data siap! Ketik <b>Nama</b> atau <b>NIM</b> kamu di atas lalu klik <b>Cek</b>.</div>`;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;">Gagal memuat data. Pastikan URL Apps Script sudah benar dan akses diset ke <b>Siapa saja (Anyone)</b>.</div>`;
+      }
+    }
+
+    function cocokSemester(bulanStr, mode) {
+      if (mode === "ALL") return true;
+      const b = (bulanStr || "").toLowerCase();
+      if (mode === "GANJIL") return BULAN_GANJIL.some(x => b.includes(x));
+      if (mode === "GENAP") return BULAN_GENAP.some(x => b.includes(x));
+      return true;
+    }
+
+    function cariData() {
+      const q = document.getElementById("keyword").value.trim().toLowerCase();
+      const sem = document.getElementById("filter-semester").value;
+      const resDiv = document.getElementById("result");
+
+      if (q.length < 3) {
+        resDiv.innerHTML = `<div class="status">Ketik minimal 3 huruf dari Nama atau NIM kamu.</div>`;
+        return;
+      }
+
+      const matches = allData.filter(item =>
+        (item.nama.toLowerCase().includes(q) || item.nim.toLowerCase().includes(q)) &&
+        cocokSemester(item.bulan, sem)
+      );
+
+      if (matches.length === 0) {
+        resDiv.innerHTML = `
+          <div class="card card-ok">
+            <h3 style="margin:0 0 6px;">Aman & Sudah Lengkap! ✅</h3>
+            <p style="margin:0; font-size:0.92rem;">Tidak ditemukan tunggakan presensi maupun tugas pengganti untuk pencarian <b>"${q}"</b>.</p>
+          </div>`;
+        return;
+      }
+
+      const first = matches[0];
+      let html = `
+        <div class="summary">
+          Ditemukan <b>${matches.length} kegiatan</b> yang belum presensi / belum ada tugas pengganti untuk <b>${first.nama}</b>
+          ${first.nim ? `(${first.nim})` : ""} ${first.gedung ? `— Gedung ${first.gedung} / Lorong ${first.lorong} / Kamar ${first.kamar}` : ""}.
+        </div>
+      `;
+
+      matches.forEach(item => {
+        html += `
+          <div class="card">
+            <span class="badge">${item.bulan}</span>
+            <h3 style="margin:0 0 4px; font-size:1.05rem;">${item.kegiatan}</h3>
+            <div class="meta">Status: Belum presensi & belum ada tugas pengganti</div>
+            <div class="warn-box">
+              <b>Apa yang harus dilakukan:</b><br>
+              ${item.instruksi}
+              ${item.link ? `<br><a class="btn-link" href="${item.link}" target="_blank">Kumpul Tugas di Sini →</a>` : ""}
+            </div>
+          </div>
+        `;
+      });
+
+      resDiv.innerHTML = html;
+    }
+
+    document.getElementById("keyword").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") cariData();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
