@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring SR — Tunggakan IA 63</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e3a8a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 18px 14px 48px;
+      background: var(--bg); color: var(--text);
+    }
+    .container { max-width: 660px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 16px; }
+    .tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: #dbeafe; color: var(--primary); font-size: 0.74rem;
+      font-weight: 700; margin-bottom: 6px; letter-spacing: 0.3px;
+    }
+    header h1 { font-size: 1.35rem; margin: 0 0 4px; color: var(--primary); }
+    header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+
+    .filter-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+    .filter-grid {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px;
+      align-items: end;
+    }
+    @media (max-width: 520px) {
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+      .filter-grid button { grid-column: 1 / -1; }
+    }
+    label {
+      display: block; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.94rem; background: #fff; outline: none;
+    }
+    select:focus { border-color: var(--primary); }
+    button {
+      padding: 11px 18px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 600;
+      cursor: pointer; font-size: 0.92rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status {
+      text-align: center; padding: 20px 14px; color: var(--muted); font-size: 0.9rem;
+    }
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid #cbd5e1;
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .summary-bar {
+      background: var(--info-bg); border: 1px solid var(--info-border);
+      color: var(--info-text); border-radius: 12px; padding: 13px 14px;
+      margin-bottom: 12px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.9rem;
+    }
+    .btn-copy {
+      background: var(--wa); padding: 8px 13px; font-size: 0.82rem;
+    }
+    .btn-copy:hover { background: var(--wa-hover); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-ok {
+      background: var(--ok-bg); border-color: var(--ok-border);
+      color: var(--ok-text); text-align: center; padding: 24px 16px;
+    }
+    .student-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .student-name { font-weight: 700; font-size: 1rem; color: var(--text); }
+    .student-meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .kamar-badge {
+      background: #f1f5f9; color: var(--text); padding: 3px 9px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    .keg-list {
+      margin: 0; padding: 0; list-style: none;
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .keg-pill {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      color: var(--warn-text); padding: 4px 10px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .footer-note {
+      text-align: center; margin-top: 18px; font-size: 0.8rem; color: var(--muted);
+    }
+    .footer-note a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="tag">KHUSUS SENIOR RESIDENT</div>
+      <h1>Monitoring Tunggakan IA per Lorong</h1>
+      <p>Pilih Gedung dan Lorong untuk melihat IA yang belum presensi / belum mengumpulkan tugas pengganti.</p>
+    </header>
+
+    <div class="filter-card">
+      <div class="filter-grid">
+        <div>
+          <label for="gedung">Gedung</label>
+          <select id="gedung" onchange="updateLorong()" disabled>
+            <option value="">Memuat...</option>
+          </select>
+        </div>
+        <div>
+          <label for="lorong">Lorong</label>
+          <select id="lorong" disabled>
+            <option value="">Pilih Gedung dulu</option>
+          </select>
+        </div>
+        <button id="btn-lihat" onclick="cekLorong()" disabled>Lihat Daftar</button>
+      </div>
+    </div>
+
+    <div id="result">
+      <div class="status"><div class="spinner"></div>Memuat daftar gedung & lorong...</div>
+    </div>
+
+    <div class="footer-note">
+      Ada data yang tidak sesuai atau kendala? Arahkan IA menghubungi <a href="https://wa.me/6281312505128" target="_blank">BARISTA (WhatsApp)</a>.<br>
+      Deadline pengerjaan Semester 1: <b>31 Januari 2027 (23.59 WIB)</b>.
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "PASTE_URL_APPS_SCRIPT_DI_SINI";
+    const WEB_IA_URL = "https://narasisr.github.io/Rekapan-PPAMB/";
+
+    let lorongMap = {};
+    let lastBlastText = "";
+
+    async function loadMeta() {
+      const gSelect = document.getElementById("gedung");
+      const resDiv = document.getElementById("result");
+
+      try {
+        const res = await fetch(`${API_URL}?action=meta`);
+        if (!res.ok) throw new Error("Gagal memuat");
+        const json = await res.json();
+
+        lorongMap = json.lorongByGedung || {};
+        const gedungList = json.gedungList || [];
+
+        gSelect.innerHTML = `<option value="">-- Pilih Gedung --</option>`;
+        gedungList.forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = `Gedung ${g}`;
+          gSelect.appendChild(opt);
+        });
+
+        gSelect.disabled = false;
+        resDiv.innerHTML = `<div class="status">Silakan pilih <b>Gedung</b> dan <b>Lorong</b> di atas.</div>`;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat daftar gedung. Pastikan <b>Kode.gs</b> sudah di-deploy versi terbaru.</div>`;
+      }
+    }
+
+    function updateLorong() {
+      const g = document.getElementById("gedung").value;
+      const lSelect = document.getElementById("lorong");
+      const btn = document.getElementById("btn-lihat");
+
+      if (!g || !lorongMap[g]) {
+        lSelect.innerHTML = `<option value="">Pilih Gedung dulu</option>`;
+        lSelect.disabled = true;
+        btn.disabled = true;
+        return;
+      }
+
+      lSelect.innerHTML = `<option value="">-- Pilih Lorong --</option>`;
+      lorongMap[g].forEach(l => {
+        const opt = document.createElement("option");
+        opt.value = l;
+        opt.textContent = `Lorong ${l}`;
+        lSelect.appendChild(opt);
+      });
+      lSelect.disabled = false;
+      btn.disabled = false;
+    }
+
+    async function cekLorong() {
+      const g = document.getElementById("gedung").value;
+      const l = document.getElementById("lorong").value;
+      const btn = document.getElementById("btn-lihat");
+      const resDiv = document.getElementById("result");
+
+      if (!g || !l) {
+        resDiv.innerHTML = `<div class="card" style="color:#9a3412;background:#fff7ed;border-color:#fdba74;">Pilih <b>Gedung</b> dan <b>Lorong</b> terlebih dahulu.</div>`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      resDiv.innerHTML = `<div class="status"><div class="spinner"></div>Mengambil data Gedung <b>${g}</b> Lorong <b>${l}</b>...</div>`;
+
+      try {
+        const res = await fetch(`${API_URL}?gedung=${encodeURIComponent(g)}&lorong=${encodeURIComponent(l)}`);
+        if (!res.ok) throw new Error("Gagal mengambil data");
+        const json = await res.json();
+        const students = json.data || [];
+
+        if (students.length === 0) {
+          lastBlastText = "";
+          resDiv.innerHTML = `
+            <div class="card card-ok">
+              <h3 style="margin:0 0 6px;">Aman & Lengkap Semua! ✅</h3>
+              <p style="margin:0; font-size:0.9rem;">Tidak ada tunggakan presensi maupun tugas pengganti untuk IA di <b>Gedung ${g} / Lorong ${l}</b>.</p>
+            </div>`;
+          return;
+        }
+
+        // Susun teks otomatis untuk blast WA lorong
+        let blast = `*[PENGINGAT PRESENSI & TUGAS PENGGANTI PPAMB]*\nHalo teman-teman Gedung ${g} Lorong ${l}!\n\nBerikut daftar nama yang masih memiliki kegiatan belum presensi / belum tugas pengganti:\n\n`;
+        students.forEach((st, idx) => {
+          const kegStr = st.kegiatan.map(k => k.kegiatan).join(", ");
+          blast += `${idx + 1}. *${st.nama}* (Kamar ${st.kamar || "-"})\n   Belum: ${kegStr}\n`;
+        });
+        blast += `\nSilakan cek detail & link pengumpulan di:\n${WEB_IA_URL}\n\nDeadline Semester 1: *31 Januari 2027 (23.59 WIB)*.\nJika ada kendala/data tidak sesuai, silakan hubungi BARISTA. Terima kasih!`;
+        lastBlastText = blast;
+
+        let html = `
+          <div class="summary-bar">
+            <div>Ditemukan <b>${students.length} IA</b> di <b>Gedung ${g} / Lorong ${l}</b> yang masih memiliki tunggakan.</div>
+            <button class="btn-copy" onclick="salinWA(this)">📋 Salin untuk WA Lorong</button>
+          </div>
+        `;
+
+        students.forEach(st => {
+          const pills = st.kegiatan.map(k => `<li class="keg-pill">${k.bulan} — ${k.kegiatan}</li>`).join("");
+          html += `
+            <div class="card">
+              <div class="student-head">
+                <div>
+                  <div class="student-name">${st.nama}</div>
+                  <div class="student-meta">${st.nim}</div>
+                </div>
+                <div class="kamar-badge">Kamar ${st.kamar || "-"}</div>
+              </div>
+              <ul class="keg-list">${pills}</ul>
+            </div>
+          `;
+        });
+
+        resDiv.innerHTML = html;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat data lorong. Coba refresh atau periksa koneksi.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lihat Daftar";
+      }
+    }
+
+    async function salinWA(btn) {
+      if (!lastBlastText) return;
+      try {
+        await navigator.clipboard.writeText(lastBlastText);
+        const old = btn.textContent;
+        btn.textContent = "✅ Tersalin!";
+        setTimeout(() => btn.textContent = old, 2000);
+      } catch (err) {
+        alert("Gagal menyalin otomatis. Silakan blok teks secara manual.");
+      }
+    }
+
+    loadMeta();
+  </script>
+</body>
+</html>
