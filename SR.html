@@ -32,7 +32,7 @@
     }
     .container { max-width: 660px; margin: 0 auto; }
 
-    header { text-align: center; margin-bottom: 16px; }
+    header { text-align: center; margin-bottom: 14px; }
     .tag {
       display: inline-block; padding: 3px 10px; border-radius: 999px;
       background: #dbeafe; color: var(--primary); font-size: 0.74rem;
@@ -41,6 +41,30 @@
     header h1 { font-size: 1.35rem; margin: 0 0 4px; color: var(--primary); }
     header p { margin: 0; color: var(--muted); font-size: 0.88rem; }
 
+    /* Countdown Ringkas */
+    .countdown-card {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff; border-radius: 14px; padding: 14px 12px;
+      text-align: center; margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.18);
+    }
+    .countdown-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px;
+      opacity: 0.92; margin-bottom: 2px; font-weight: 600;
+    }
+    .countdown-sub { font-size: 0.86rem; margin-bottom: 10px; opacity: 0.95; }
+    .countdown-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      max-width: 380px; margin: 0 auto;
+    }
+    .cd-box {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px; padding: 8px 4px;
+    }
+    .cd-num { font-size: 1.25rem; font-weight: 700; line-height: 1.1; }
+    .cd-label { font-size: 0.7rem; opacity: 0.9; margin-top: 2px; }
+
+    /* Filter Card */
     .filter-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px;
@@ -123,10 +147,40 @@
       color: var(--warn-text); padding: 4px 10px; border-radius: 8px;
       font-size: 0.8rem; font-weight: 600;
     }
-    .footer-note {
-      text-align: center; margin-top: 18px; font-size: 0.8rem; color: var(--muted);
+
+    /* Accordion Catatan Penting */
+    details.info-card {
+      background: var(--info-bg); border: 1px solid var(--info-border);
+      color: var(--info-text); border-radius: 14px; padding: 14px 16px;
+      margin-top: 14px; font-size: 0.88rem; line-height: 1.55;
     }
-    .footer-note a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    details.info-card summary {
+      font-weight: 700; font-size: 0.96rem; color: var(--primary);
+      cursor: pointer; list-style: none; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    details.info-card summary::-webkit-details-marker { display: none; }
+    details.info-card summary::after { content: "▾"; font-size: 1rem; }
+    details[open].info-card summary::after { content: "▴"; }
+    .info-body { margin-top: 12px; }
+    .info-body ol { margin: 0 0 10px; padding-left: 18px; }
+    .info-body li { margin-bottom: 5px; }
+    .sub-box {
+      background: #ffffff; border: 1px solid var(--info-border);
+      border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+      color: var(--text); font-size: 0.85rem; line-height: 1.5;
+    }
+    .sub-box a { color: var(--primary); font-weight: 600; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-link, .btn-wa {
+      display: inline-block; padding: 9px 14px; color: #fff;
+      text-decoration: none; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+    }
+    .btn-link { background: var(--primary); }
+    .btn-link:hover { background: var(--primary-hover); }
+    .btn-wa { background: var(--wa); }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .footer-help { text-align: center; margin-top: 18px; }
   </style>
 </head>
 <body>
@@ -134,9 +188,23 @@
     <header>
       <div class="tag">KHUSUS SENIOR RESIDENT</div>
       <h1>Monitoring Tunggakan IA per Lorong</h1>
-      <p>Pilih Gedung dan Lorong untuk melihat IA yang belum presensi / belum mengumpulkan tugas pengganti.</p>
+      <p>Pilih Gedung dan Lorong untuk melihat IA yang belum tercatat presensi / tugas pengganti Semester 1.</p>
     </header>
 
+    <!-- 1. COUNTDOWN DEADLINE -->
+    <div class="countdown-card">
+      <div class="countdown-title">⏳ Batas Akhir Pengerjaan Semester 1 (Ags–Des)</div>
+      <div class="countdown-sub">Deadline: <b>31 Januari 2027, 23.59 WIB</b></div>
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cd-days">--</div><div class="cd-label">Hari</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-hours">--</div><div class="cd-label">Jam</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-minutes">--</div><div class="cd-label">Menit</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-seconds">--</div><div class="cd-label">Detik</div></div>
+      </div>
+      <noscript><div style="margin-top:8px;font-size:0.84rem;">Aktifkan JavaScript di browser untuk melihat hitung mundur langsung.</div></noscript>
+    </div>
+
+    <!-- 2. FILTER GEDUNG & LORONG -->
     <div class="filter-card">
       <div class="filter-grid">
         <div>
@@ -155,22 +223,74 @@
       </div>
     </div>
 
+    <!-- 3. HASIL MONITORING -->
     <div id="result">
       <div class="status"><div class="spinner"></div>Memuat daftar gedung & lorong...</div>
     </div>
 
-    <div class="footer-note">
-      Ada data yang tidak sesuai atau kendala? Arahkan IA menghubungi <a href="https://wa.me/6281312505128" target="_blank">BARISTA (WhatsApp)</a>.<br>
-      Deadline pengerjaan Semester 1: <b>31 Januari 2027 (23.59 WIB)</b>.
+    <!-- 4. CATATAN PENTING (SAMA SEPERTI HALAMAN IA) -->
+    <details class="info-card" open>
+      <summary>📌 Catatan Penting & Alur Lupa Presensi</summary>
+      <div class="info-body">
+        <ol>
+          <li>Nama yang tercantum adalah Insan Asrama (IA) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
+          <li>Untuk menjaga nilai PPAMB tetap baik, IA wajib menyelesaikan tugas pengganti sebelum tenggat waktu <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1 (Ags–Des).</li>
+          <li>Jika melewati batas waktu yang ditentukan, nilai PPAMB untuk kegiatan tersebut akan menjadi <b>0</b>.</li>
+        </ol>
+
+        <div class="sub-box">
+          <b>🔔 Alur jika IA sudah hadir tapi lupa presensi:</b>
+          <ul style="margin:6px 0 0; padding-left:18px;">
+            <li><b>Alumni Insight & SADAR:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. IA bisa langsung presensi ulang di sana.</li>
+            <li><b>Kegiatan lainnya:</b> Arahkan IA ke <a href="https://ipb.link/penugasan-pengganti-ia" target="_blank">Form Tugas Pengganti</a> dan lampirkan <b>bukti dokumentasi</b> sebagai file pendukung. Setelah diverifikasi, daftar akan otomatis ter-update.</li>
+          </ul>
+        </div>
+
+        <div class="action-row">
+          <a class="btn-link" href="https://narasisr.github.io/Rekapan-PPAMB/" target="_blank">Buka Portal Cek IA →</a>
+          <a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5. TOMBOL WHATSAPP BARISTA -->
+    <div class="footer-help">
+      <a class="btn-wa" href="https://wa.me/6281312505128" target="_blank">💬 Tanya / Lapor Kendala ke BARISTA</a>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyuU7KBjGMMpJcWd3zULWN3RNTe_jNGd8GtqG6V4IQUdJ9jtK9GLVy24NJcXCBNM8-nug/exec";
     const WEB_IA_URL = "https://narasisr.github.io/Rekapan-PPAMB/";
+    const DEADLINE_ISO = "2027-01-31T23:59:59+07:00";
 
     let lorongMap = {};
     let lastBlastText = "";
+
+    function updateCountdown() {
+      const target = new Date(DEADLINE_ISO).getTime();
+      const now = Date.now();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById("countdown-grid").innerHTML =
+          `<div style="grid-column: 1 / -1; font-weight:700; padding:8px; background:rgba(255,255,255,0.2); border-radius:10px;">⛔ Batas waktu Semester 1 telah berakhir.</div>`;
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-seconds").textContent = String(s).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
     async function loadMeta() {
       const gSelect = document.getElementById("gedung");
@@ -253,7 +373,6 @@
           return;
         }
 
-        // Susun teks otomatis untuk blast WA lorong
         let blast = `*[PENGINGAT PRESENSI & TUGAS PENGGANTI PPAMB]*\nHalo teman-teman Gedung ${g} Lorong ${l}!\n\nBerikut daftar nama yang masih memiliki kegiatan belum presensi / belum tugas pengganti:\n\n`;
         students.forEach((st, idx) => {
           const kegStr = st.kegiatan.map(k => k.kegiatan).join(", ");
