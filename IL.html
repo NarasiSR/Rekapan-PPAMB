@@ -127,6 +127,16 @@
       color: var(--warn-text); border-radius: 10px; padding: 11px 12px; margin-top: 10px;
       font-size: 0.88rem; line-height: 1.5;
     }
+    .siami-pill {
+      margin-top: 8px; padding: 9px 11px;
+      background: #fefce8; border: 1px solid #fde047;
+      border-radius: 8px; color: #854d0e; font-size: 0.84rem; line-height: 1.45;
+    }
+    .tbc-pill {
+      margin-top: 8px; padding: 9px 11px;
+      background: #fef2f2; border: 1px solid #fca5a5;
+      border-radius: 8px; color: #991b1b; font-size: 0.84rem; line-height: 1.45;
+    }
     .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .btn-link, .btn-wa {
       display: inline-block; padding: 9px 14px; color: #fff;
@@ -159,6 +169,16 @@
     .info-body { margin-top: 12px; }
     .info-body ol { margin: 0 0 10px; padding-left: 18px; }
     .info-body li { margin-bottom: 5px; }
+    .sub-box {
+      background: #ffffff; border: 1px solid var(--info-border);
+      border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+      color: var(--text); font-size: 0.85rem; line-height: 1.5;
+    }
+    .sub-box a { color: var(--primary); font-weight: 600; }
+    .highlight-red {
+      color: #991b1b; background: #fef2f2;
+      padding: 1px 5px; border-radius: 4px; font-weight: 700;
+    }
     .footer-help { text-align: center; margin-top: 18px; }
   </style>
 </head>
@@ -197,16 +217,29 @@
     <!-- 3. HASIL PENCARIAN -->
     <div id="result"></div>
 
-    <!-- 4. CATATAN PENTING -->
+    <!-- 4. CATATAN PENTING & ALUR LUPA PRESENSI -->
     <details class="info-card" open>
-      <summary>📌 Catatan Penting</summary>
+      <summary>📌 Catatan Penting & Alur Lupa Presensi</summary>
       <div class="info-body">
         <ol>
           <li>Nama yang tercantum adalah Insan Legian (IL) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
           <li>Untuk menjaga nilai tetap baik, IL wajib menyelesaikan tugas pengganti sebelum tenggat waktu <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1.</li>
           <li>Jika melewati batas waktu yang ditentukan, nilai untuk kegiatan tersebut akan menjadi <b>0</b>.</li>
-          <li>Jika ada kendala atau data yang tidak sesuai, silakan hubungi <b>BARISTA</b> melalui tombol WhatsApp di bawah ini.</li>
         </ol>
+
+        <div class="sub-box">
+          <b>🔔 Sudah hadir tapi lupa presensi?</b>
+          <ul style="margin:6px 0 0; padding-left:18px;">
+            <li><b>Alumni Insight:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. Silakan langsung presensi ulang di sana.</li>
+            <li><b>TBC 2 &amp; TBC 3:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. <span class="highlight-red">PENTING: Wajib upload penugasan juga, jangan hanya presensi di SIAMI saja!</span></li>
+            <li><b>Kegiatan lainnya:</b> Masuk ke <a href="https://ipb.link/penugasan-pengganti-il" target="_blank">Form Tugas Pengganti IL</a> dan lampirkan <b>bukti dokumentasi</b> sebagai file pendukung. Setelah diverifikasi, silakan <i>refresh</i> halaman ini.</li>
+          </ul>
+        </div>
+
+        <div class="action-row">
+          <a class="btn-link" href="https://ipb.link/penugasan-pengganti-il" target="_blank">Form Tugas Pengganti IL →</a>
+          <a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>
+        </div>
       </div>
     </details>
 
@@ -218,6 +251,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbygyEGiUMk4IkbZIhEyVXk5cIWSEoZKqx2zSHh6QsAWtKE6oP86TZq7gtyOcpBX3kD8MQ/exec";
+    const DEFAULT_TASK_LINK = "https://ipb.link/penugasan-pengganti-il";
     const DEADLINE_ISO = "2027-01-31T23:59:59+07:00";
     const WA_NUMBER = "6281312505128";
 
@@ -294,6 +328,13 @@
         `;
 
         matches.forEach(item => {
+          const targetLink = item.link || DEFAULT_TASK_LINK;
+          const kegLower = item.kegiatan.toLowerCase();
+          const isAI = kegLower.includes("alumni") || kegLower === "ai";
+          const isTBC23 =
+            (kegLower.includes("tbc") || kegLower.includes("to be clean")) &&
+            (kegLower.includes("2") || kegLower.includes("3"));
+
           html += `
             <div class="card">
               <span class="badge">${item.bulan}</span>
@@ -302,7 +343,12 @@
               <div class="warn-box">
                 <b>Tindak lanjut:</b><br>
                 ${item.instruksi}
-                ${item.link ? `<div class="action-row"><a class="btn-link" href="${item.link}" target="_blank">Kumpul Tugas di Sini →</a></div>` : ""}
+                ${isAI ? `<div class="siami-pill">💡 Khusus <b>Alumni Insight</b>, akan ada pembukaan presensi ulang di <b>siami.ipb.ac.id</b>.</div>` : ""}
+                ${isTBC23 ? `<div class="tbc-pill">⚠️ <b>PENTING (TBC 2 &amp; 3):</b> Akan ada pembukaan presensi ulang di <b>siami.ipb.ac.id</b>. Pastikan kamu <b>tetap mengunggah penugasan/bukti</b> di link tugas, <b>jangan hanya presensi di SIAMI saja!</b></div>` : ""}
+                <div class="action-row">
+                  <a class="btn-link" href="${targetLink}" target="_blank">Kumpul Tugas di Sini →</a>
+                  ${(isAI || isTBC23) ? `<a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>` : ""}
+                </div>
               </div>
             </div>
           `;
