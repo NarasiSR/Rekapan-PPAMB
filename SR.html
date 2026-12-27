@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitoring SR — Tunggakan IA 63</title>
+  <title>Monitoring SR — Tunggakan IA & IL 63</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -64,6 +64,24 @@
     .cd-num { font-size: 1.25rem; font-weight: 700; line-height: 1.1; }
     .cd-label { font-size: 0.7rem; opacity: 0.9; margin-top: 2px; }
 
+    /* Tabs Switcher */
+    .tab-switcher {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: #e2e8f0; padding: 5px; border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 12px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted); font-weight: 700;
+      cursor: pointer; font-size: 0.9rem; transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--card); color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
     /* Filter Card */
     .filter-card {
       background: var(--card); border: 1px solid var(--border);
@@ -71,13 +89,18 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
       margin-bottom: 14px;
     }
-    .filter-grid {
+    .filter-grid-ia {
       display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px;
       align-items: end;
     }
+    .filter-grid-il {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px;
+      align-items: end;
+    }
     @media (max-width: 520px) {
-      .filter-grid { grid-template-columns: 1fr 1fr; }
-      .filter-grid button { grid-column: 1 / -1; }
+      .filter-grid-ia { grid-template-columns: 1fr 1fr; }
+      .filter-grid-ia button { grid-column: 1 / -1; }
+      .filter-grid-il { grid-template-columns: 1fr; }
     }
     label {
       display: block; font-size: 0.78rem; font-weight: 600;
@@ -88,12 +111,12 @@
       border-radius: 10px; font-size: 0.94rem; background: #fff; outline: none;
     }
     select:focus { border-color: var(--primary); }
-    button {
+    button.btn-primary {
       padding: 11px 18px; border: none; border-radius: 10px;
       background: var(--primary); color: #fff; font-weight: 600;
       cursor: pointer; font-size: 0.92rem;
     }
-    button:hover { background: var(--primary-hover); }
+    button.btn-primary:hover { background: var(--primary-hover); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .status {
@@ -114,7 +137,8 @@
       font-size: 0.9rem;
     }
     .btn-copy {
-      background: var(--wa); padding: 8px 13px; font-size: 0.82rem;
+      background: var(--wa); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
     .btn-copy:hover { background: var(--wa-hover); }
 
@@ -171,6 +195,10 @@
       color: var(--text); font-size: 0.85rem; line-height: 1.5;
     }
     .sub-box a { color: var(--primary); font-weight: 600; }
+    .highlight-red {
+      color: #991b1b; background: #fef2f2;
+      padding: 1px 5px; border-radius: 4px; font-weight: 700;
+    }
     .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .btn-link, .btn-wa {
       display: inline-block; padding: 9px 14px; color: #fff;
@@ -187,11 +215,11 @@
   <div class="container">
     <header>
       <div class="tag">KHUSUS SENIOR RESIDENT</div>
-      <h1>Monitoring Tunggakan IA per Lorong</h1>
-      <p>Pilih Gedung dan Lorong untuk melihat IA yang belum tercatat presensi / tugas pengganti Semester 1.</p>
+      <h1>Monitoring Tunggakan IA &amp; IL</h1>
+      <p>Pilih tab <b>IA</b> (per Gedung &amp; Lorong) atau <b>IL</b> (per Kelas) untuk melihat daftar yang belum presensi / tugas pengganti.</p>
     </header>
 
-    <!-- 1. COUNTDOWN DEADLINE -->
+    <!-- COUNTDOWN DEADLINE -->
     <div class="countdown-card">
       <div class="countdown-title">⏳ Batas Akhir Pengerjaan Semester 1 (Ags–Des)</div>
       <div class="countdown-sub">Deadline: <b>31 Januari 2027, 23.59 WIB</b></div>
@@ -204,68 +232,115 @@
       <noscript><div style="margin-top:8px;font-size:0.84rem;">Aktifkan JavaScript di browser untuk melihat hitung mundur langsung.</div></noscript>
     </div>
 
-    <!-- 2. FILTER GEDUNG & LORONG -->
-    <div class="filter-card">
-      <div class="filter-grid">
-        <div>
-          <label for="gedung">Gedung</label>
-          <select id="gedung" onchange="updateLorong()" disabled>
-            <option value="">Memuat...</option>
-          </select>
-        </div>
-        <div>
-          <label for="lorong">Lorong</label>
-          <select id="lorong" disabled>
-            <option value="">Pilih Gedung dulu</option>
-          </select>
-        </div>
-        <button id="btn-lihat" onclick="cekLorong()" disabled>Lihat Daftar</button>
-      </div>
+    <!-- SWITCH TAB IA / IL -->
+    <div class="tab-switcher">
+      <button class="tab-btn active" id="tab-ia" onclick="switchTab('ia')">🏢 Insan Asrama (IA)</button>
+      <button class="tab-btn" id="tab-il" onclick="switchTab('il')">🏫 Insan Legian (IL)</button>
     </div>
 
-    <!-- 3. HASIL MONITORING -->
-    <div id="result">
-      <div class="status"><div class="spinner"></div>Memuat daftar gedung & lorong...</div>
-    </div>
-
-    <!-- 4. CATATAN PENTING (SAMA SEPERTI HALAMAN IA) -->
-    <details class="info-card" open>
-      <summary>📌 Catatan Penting & Alur Lupa Presensi</summary>
-      <div class="info-body">
-        <ol>
-          <li>Nama yang tercantum adalah Insan Asrama (IA) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
-          <li>Untuk menjaga nilai PPAMB tetap baik, IA wajib menyelesaikan tugas pengganti sebelum tenggat waktu <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1 (Ags–Des).</li>
-          <li>Jika melewati batas waktu yang ditentukan, nilai PPAMB untuk kegiatan tersebut akan menjadi <b>0</b>.</li>
-        </ol>
-
-        <div class="sub-box">
-          <b>🔔 Alur jika IA sudah hadir tapi lupa presensi:</b>
-          <ul style="margin:6px 0 0; padding-left:18px;">
-            <li><b>Alumni Insight & SADAR:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. IA bisa langsung presensi ulang di sana.</li>
-            <li><b>Kegiatan lainnya:</b> Arahkan IA ke <a href="https://ipb.link/penugasan-pengganti-ia" target="_blank">Form Tugas Pengganti</a> dan lampirkan <b>bukti dokumentasi</b> sebagai file pendukung. Setelah diverifikasi, daftar akan otomatis ter-update.</li>
-          </ul>
-        </div>
-
-        <div class="action-row">
-          <a class="btn-link" href="https://narasisr.github.io/Rekapan-PPAMB/" target="_blank">Buka Portal Cek IA →</a>
-          <a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>
+    <!-- PANEL IA -->
+    <div class="panel active" id="panel-ia">
+      <div class="filter-card">
+        <div class="filter-grid-ia">
+          <div>
+            <label for="gedung">Gedung</label>
+            <select id="gedung" onchange="updateLorong()" disabled>
+              <option value="">Memuat...</option>
+            </select>
+          </div>
+          <div>
+            <label for="lorong">Lorong</label>
+            <select id="lorong" disabled>
+              <option value="">Pilih Gedung dulu</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="btn-lihat-ia" onclick="cekLorong()" disabled>Lihat Daftar</button>
         </div>
       </div>
-    </details>
 
-    <!-- 5. TOMBOL WHATSAPP BARISTA -->
+      <div id="result-ia">
+        <div class="status"><div class="spinner"></div>Memuat daftar gedung &amp; lorong IA...</div>
+      </div>
+
+      <details class="info-card" open>
+        <summary>📌 Catatan Penting &amp; Alur Lupa Presensi (IA)</summary>
+        <div class="info-body">
+          <ol>
+            <li>Nama yang tercantum adalah Insan Asrama (IA) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
+            <li>Wajib menyelesaikan tugas pengganti sebelum <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1 (Ags–Des). Jika lewat, nilai kegiatan akan menjadi <b>0</b>.</li>
+          </ol>
+          <div class="sub-box">
+            <b>🔔 Alur jika IA sudah hadir tapi lupa presensi:</b>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><b>Alumni Insight &amp; SADAR:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>.</li>
+              <li><b>Kegiatan lainnya:</b> Arahkan IA ke <a href="https://ipb.link/penugasan-pengganti-ia" target="_blank">Form Tugas Pengganti IA</a> dan lampirkan <b>bukti dokumentasi</b>.</li>
+            </ul>
+          </div>
+          <div class="action-row">
+            <a class="btn-link" href="https://narasisr.github.io/Rekapan-PPAMB/" target="_blank">Buka Portal Cek IA →</a>
+            <a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- PANEL IL -->
+    <div class="panel" id="panel-il">
+      <div class="filter-card">
+        <div class="filter-grid-il">
+          <div>
+            <label for="kelas-il">Kelas Insan Legian (IL)</label>
+            <select id="kelas-il" disabled>
+              <option value="">Memuat daftar kelas...</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="btn-lihat-il" onclick="cekKelasIL()" disabled>Lihat Daftar</button>
+        </div>
+      </div>
+
+      <div id="result-il">
+        <div class="status">Pilih tab <b>Insan Legian (IL)</b> untuk memuat daftar kelas.</div>
+      </div>
+
+      <details class="info-card" open>
+        <summary>📌 Catatan Penting &amp; Alur Lupa Presensi (IL)</summary>
+        <div class="info-body">
+          <ol>
+            <li>Nama yang tercantum adalah Insan Legian (IL) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
+            <li>Wajib menyelesaikan tugas pengganti sebelum <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1. Jika lewat, nilai kegiatan akan menjadi <b>0</b>.</li>
+          </ol>
+          <div class="sub-box">
+            <b>🔔 Alur jika IL sudah hadir tapi lupa presensi:</b>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><b>Alumni Insight:</b> Akan ada pembukaan presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>.</li>
+              <li><b>TBC 2 &amp; TBC 3:</b> Ada presensi ulang di <a href="https://siami.ipb.ac.id" target="_blank">siami.ipb.ac.id</a>. <span class="highlight-red">PENTING: Wajib upload penugasan juga, jangan hanya presensi di SIAMI saja!</span></li>
+              <li><b>Kegiatan lainnya:</b> Arahkan IL ke <a href="https://ipb.link/penugasan-pengganti-il" target="_blank">Form Tugas Pengganti IL</a> dan lampirkan <b>bukti dokumentasi</b>.</li>
+            </ul>
+          </div>
+          <div class="action-row">
+            <a class="btn-link" href="https://ipb.link/penugasan-pengganti-il" target="_blank">Form Tugas Pengganti IL →</a>
+            <a class="btn-link" style="background:#ca8a04;" href="https://siami.ipb.ac.id" target="_blank">Buka SIAMI →</a>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- TOMBOL WHATSAPP BARISTA -->
     <div class="footer-help">
       <a class="btn-wa" href="https://wa.me/6281312505128" target="_blank">💬 Tanya / Lapor Kendala ke BARISTA</a>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyuU7KBjGMMpJcWd3zULWN3RNTe_jNGd8GtqG6V4IQUdJ9jtK9GLVy24NJcXCBNM8-nug/exec";
+    const API_IA_URL = "https://script.google.com/macros/s/AKfycbyuU7KBjGMMpJcWd3zULWN3RNTe_jNGd8GtqG6V4IQUdJ9jtK9GLVy24NJcXCBNM8-nug/exec";
+    const API_IL_URL = "https://script.google.com/macros/s/AKfycbygyEGiUMk4IkbZIhEyVXk5cIWSEoZKqx2zSHh6QsAWtKE6oP86TZq7gtyOcpBX3kD8MQ/exec";
     const WEB_IA_URL = "https://narasisr.github.io/Rekapan-PPAMB/";
     const DEADLINE_ISO = "2027-01-31T23:59:59+07:00";
 
     let lorongMap = {};
-    let lastBlastText = "";
+    let lastBlastIA = "";
+    let lastBlastIL = "";
+    let ilLoaded = false;
 
     function updateCountdown() {
       const target = new Date(DEADLINE_ISO).getTime();
@@ -292,15 +367,25 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    async function loadMeta() {
-      const gSelect = document.getElementById("gedung");
-      const resDiv = document.getElementById("result");
+    function switchTab(mode) {
+      document.getElementById("tab-ia").classList.toggle("active", mode === "ia");
+      document.getElementById("tab-il").classList.toggle("active", mode === "il");
+      document.getElementById("panel-ia").classList.toggle("active", mode === "ia");
+      document.getElementById("panel-il").classList.toggle("active", mode === "il");
 
+      if (mode === "il" && !ilLoaded) {
+        loadMetaIL();
+      }
+    }
+
+    /* ============ IA ============ */
+    async function loadMetaIA() {
+      const gSelect = document.getElementById("gedung");
+      const resDiv = document.getElementById("result-ia");
       try {
-        const res = await fetch(`${API_URL}?action=meta`);
+        const res = await fetch(`${API_IA_URL}?action=meta`);
         if (!res.ok) throw new Error("Gagal memuat");
         const json = await res.json();
-
         lorongMap = json.lorongByGedung || {};
         const gedungList = json.gedungList || [];
 
@@ -311,26 +396,23 @@
           opt.textContent = `Gedung ${g}`;
           gSelect.appendChild(opt);
         });
-
         gSelect.disabled = false;
         resDiv.innerHTML = `<div class="status">Silakan pilih <b>Gedung</b> dan <b>Lorong</b> di atas.</div>`;
       } catch (err) {
-        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat daftar gedung. Pastikan <b>Kode.gs</b> sudah di-deploy versi terbaru.</div>`;
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat daftar gedung IA.</div>`;
       }
     }
 
     function updateLorong() {
       const g = document.getElementById("gedung").value;
       const lSelect = document.getElementById("lorong");
-      const btn = document.getElementById("btn-lihat");
-
+      const btn = document.getElementById("btn-lihat-ia");
       if (!g || !lorongMap[g]) {
         lSelect.innerHTML = `<option value="">Pilih Gedung dulu</option>`;
         lSelect.disabled = true;
         btn.disabled = true;
         return;
       }
-
       lSelect.innerHTML = `<option value="">-- Pilih Lorong --</option>`;
       lorongMap[g].forEach(l => {
         const opt = document.createElement("option");
@@ -345,78 +427,122 @@
     async function cekLorong() {
       const g = document.getElementById("gedung").value;
       const l = document.getElementById("lorong").value;
-      const btn = document.getElementById("btn-lihat");
-      const resDiv = document.getElementById("result");
-
+      const btn = document.getElementById("btn-lihat-ia");
+      const resDiv = document.getElementById("result-ia");
       if (!g || !l) {
         resDiv.innerHTML = `<div class="card" style="color:#9a3412;background:#fff7ed;border-color:#fdba74;">Pilih <b>Gedung</b> dan <b>Lorong</b> terlebih dahulu.</div>`;
         return;
       }
-
       btn.disabled = true;
       btn.textContent = "Memuat...";
       resDiv.innerHTML = `<div class="status"><div class="spinner"></div>Mengambil data Gedung <b>${g}</b> Lorong <b>${l}</b>...</div>`;
-
       try {
-        const res = await fetch(`${API_URL}?gedung=${encodeURIComponent(g)}&lorong=${encodeURIComponent(l)}`);
-        if (!res.ok) throw new Error("Gagal mengambil data");
+        const res = await fetch(`${API_IA_URL}?gedung=${encodeURIComponent(g)}&lorong=${encodeURIComponent(l)}`);
+        if (!res.ok) throw new Error("Gagal");
         const json = await res.json();
         const students = json.data || [];
-
         if (students.length === 0) {
-          lastBlastText = "";
-          resDiv.innerHTML = `
-            <div class="card card-ok">
-              <h3 style="margin:0 0 6px;">Aman & Lengkap Semua! ✅</h3>
-              <p style="margin:0; font-size:0.9rem;">Tidak ada tunggakan presensi maupun tugas pengganti untuk IA di <b>Gedung ${g} / Lorong ${l}</b>.</p>
-            </div>`;
+          lastBlastIA = "";
+          resDiv.innerHTML = `<div class="card card-ok"><h3 style="margin:0 0 6px;">Aman &amp; Lengkap Semua! ✅</h3><p style="margin:0;font-size:0.9rem;">Tidak ada tunggakan IA di <b>Gedung ${g} / Lorong ${l}</b>.</p></div>`;
           return;
         }
-
-        let blast = `*[PENGINGAT PRESENSI & TUGAS PENGGANTI PPAMB]*\nHalo teman-teman Gedung ${g} Lorong ${l}!\n\nBerikut daftar nama yang masih memiliki kegiatan belum presensi / belum tugas pengganti:\n\n`;
+        let blast = `*[PENGINGAT PRESENSI & TUGAS PENGGANTI PPAMB IA]*\nHalo teman-teman Gedung ${g} Lorong ${l}!\n\nBerikut daftar nama yang masih memiliki kegiatan belum presensi / belum tugas pengganti:\n\n`;
         students.forEach((st, idx) => {
           const kegStr = st.kegiatan.map(k => k.kegiatan).join(", ");
           blast += `${idx + 1}. *${st.nama}* (Kamar ${st.kamar || "-"})\n   Belum: ${kegStr}\n`;
         });
-        blast += `\nSilakan cek detail & link pengumpulan di:\n${WEB_IA_URL}\n\nDeadline Semester 1: *31 Januari 2027 (23.59 WIB)*.\nJika ada kendala/data tidak sesuai, silakan hubungi BARISTA. Terima kasih!`;
-        lastBlastText = blast;
+        blast += `\nSilakan cek detail & link pengumpulan di:\n${WEB_IA_URL}\n\nDeadline Semester 1: *31 Januari 2027 (23.59 WIB)*.\nTerima kasih!`;
+        lastBlastIA = blast;
 
-        let html = `
-          <div class="summary-bar">
-            <div>Ditemukan <b>${students.length} IA</b> di <b>Gedung ${g} / Lorong ${l}</b> yang masih memiliki tunggakan.</div>
-            <button class="btn-copy" onclick="salinWA(this)">📋 Salin untuk WA Lorong</button>
-          </div>
-        `;
-
+        let html = `<div class="summary-bar"><div>Ditemukan <b>${students.length} IA</b> di <b>Gedung ${g} / Lorong ${l}</b>.</div><button class="btn-copy" onclick="salinWA(this, 'ia')">📋 Salin untuk WA Lorong</button></div>`;
         students.forEach(st => {
           const pills = st.kegiatan.map(k => `<li class="keg-pill">${k.bulan} — ${k.kegiatan}</li>`).join("");
-          html += `
-            <div class="card">
-              <div class="student-head">
-                <div>
-                  <div class="student-name">${st.nama}</div>
-                  <div class="student-meta">${st.nim}</div>
-                </div>
-                <div class="kamar-badge">Kamar ${st.kamar || "-"}</div>
-              </div>
-              <ul class="keg-list">${pills}</ul>
-            </div>
-          `;
+          html += `<div class="card"><div class="student-head"><div><div class="student-name">${st.nama}</div><div class="student-meta">${st.nim}</div></div><div class="kamar-badge">Kamar ${st.kamar || "-"}</div></div><ul class="keg-list">${pills}</ul></div>`;
         });
-
         resDiv.innerHTML = html;
       } catch (err) {
-        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat data lorong. Coba refresh atau periksa koneksi.</div>`;
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat data lorong.</div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Lihat Daftar";
       }
     }
 
-    async function salinWA(btn) {
-      if (!lastBlastText) return;
+    /* ============ IL ============ */
+    async function loadMetaIL() {
+      const kSelect = document.getElementById("kelas-il");
+      const btn = document.getElementById("btn-lihat-il");
+      const resDiv = document.getElementById("result-il");
+      resDiv.innerHTML = `<div class="status"><div class="spinner"></div>Memuat daftar kelas IL...</div>`;
       try {
-        await navigator.clipboard.writeText(lastBlastText);
+        const res = await fetch(`${API_IL_URL}?action=meta`);
+        if (!res.ok) throw new Error("Gagal");
+        const json = await res.json();
+        const kelasList = json.kelasList || [];
+        kSelect.innerHTML = `<option value="">-- Pilih Kelas --</option>`;
+        kelasList.forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = `Kelas ${k}`;
+          kSelect.appendChild(opt);
+        });
+        kSelect.disabled = false;
+        btn.disabled = false;
+        ilLoaded = true;
+        resDiv.innerHTML = `<div class="status">Silakan pilih <b>Kelas IL</b> di atas.</div>`;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat daftar kelas IL. Pastikan <b>Kode.gs IL</b> sudah di-deploy versi terbaru dan <b>API_IL_URL</b> sudah diisi.</div>`;
+      }
+    }
+
+    async function cekKelasIL() {
+      const k = document.getElementById("kelas-il").value;
+      const btn = document.getElementById("btn-lihat-il");
+      const resDiv = document.getElementById("result-il");
+      if (!k) {
+        resDiv.innerHTML = `<div class="card" style="color:#9a3412;background:#fff7ed;border-color:#fdba74;">Pilih <b>Kelas IL</b> terlebih dahulu.</div>`;
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      resDiv.innerHTML = `<div class="status"><div class="spinner"></div>Mengambil data IL Kelas <b>${k}</b>...</div>`;
+      try {
+        const res = await fetch(`${API_IL_URL}?kelas=${encodeURIComponent(k)}`);
+        if (!res.ok) throw new Error("Gagal");
+        const json = await res.json();
+        const students = json.data || [];
+        if (students.length === 0) {
+          lastBlastIL = "";
+          resDiv.innerHTML = `<div class="card card-ok"><h3 style="margin:0 0 6px;">Aman &amp; Lengkap Semua! ✅</h3><p style="margin:0;font-size:0.9rem;">Tidak ada tunggakan IL di <b>Kelas ${k}</b>.</p></div>`;
+          return;
+        }
+        let blast = `*[PENGINGAT PRESENSI & TUGAS PENGGANTI PPAMB IL]*\nHalo teman-teman Kelas ${k}!\n\nBerikut daftar nama yang masih memiliki kegiatan belum presensi / belum tugas pengganti:\n\n`;
+        students.forEach((st, idx) => {
+          const kegStr = st.kegiatan.map(x => x.kegiatan).join(", ");
+          blast += `${idx + 1}. *${st.nama}* (${st.nim})\n   Belum: ${kegStr}\n`;
+        });
+        blast += `\nLink Tugas Pengganti IL: https://ipb.link/penugasan-pengganti-il\nKhusus *TBC 2 & 3*, wajib upload penugasan juga (jangan hanya presensi di SIAMI).\nDeadline Semester 1: *31 Januari 2027 (23.59 WIB)*.\nTerima kasih!`;
+        lastBlastIL = blast;
+
+        let html = `<div class="summary-bar"><div>Ditemukan <b>${students.length} IL</b> di <b>Kelas ${k}</b>.</div><button class="btn-copy" onclick="salinWA(this, 'il')">📋 Salin untuk WA Kelas</button></div>`;
+        students.forEach(st => {
+          const pills = st.kegiatan.map(x => `<li class="keg-pill">${x.bulan} — ${x.kegiatan}</li>`).join("");
+          html += `<div class="card"><div class="student-head"><div><div class="student-name">${st.nama}</div><div class="student-meta">${st.nim}</div></div><div class="kamar-badge">Kelas ${st.kelas}</div></div><ul class="keg-list">${pills}</ul></div>`;
+        });
+        resDiv.innerHTML = html;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat data kelas IL.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lihat Daftar";
+      }
+    }
+
+    async function salinWA(btn, mode) {
+      const text = mode === "ia" ? lastBlastIA : lastBlastIL;
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
         const old = btn.textContent;
         btn.textContent = "✅ Tersalin!";
         setTimeout(() => btn.textContent = old, 2000);
@@ -425,7 +551,7 @@
       }
     }
 
-    loadMeta();
+    loadMetaIA();
   </script>
 </body>
 </html>
