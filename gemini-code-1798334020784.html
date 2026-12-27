@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Presensi & Tugas Pengganti IL 63</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --info-bg: #eff6ff;
+      --info-border: #bfdbfe;
+      --info-text: #1e3a8a;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 18px 14px 48px;
+      background: var(--bg); color: var(--text);
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.38rem; margin: 0 0 6px; color: var(--primary); }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+    /* Countdown */
+    .countdown-card {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff; border-radius: 14px; padding: 14px 12px;
+      text-align: center; margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(30, 64, 175, 0.18);
+    }
+    .countdown-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px;
+      opacity: 0.92; margin-bottom: 2px; font-weight: 600;
+    }
+    .countdown-sub { font-size: 0.86rem; margin-bottom: 10px; opacity: 0.95; }
+    .countdown-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      max-width: 380px; margin: 0 auto;
+    }
+    .cd-box {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px; padding: 8px 4px;
+    }
+    .cd-num { font-size: 1.25rem; font-weight: 700; line-height: 1.1; }
+    .cd-label { font-size: 0.7rem; opacity: 0.9; margin-top: 2px; }
+
+    /* Search Box */
+    .search-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+    .search-label {
+      display: block; font-size: 0.84rem; font-weight: 600;
+      color: var(--text); margin-bottom: 8px;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1 1 200px; padding: 12px 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; outline: none; text-transform: uppercase;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+    button {
+      padding: 12px 20px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 600;
+      cursor: pointer; font-size: 0.95rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .search-hint {
+      font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.4;
+    }
+
+    /* Loading Spinner */
+    .status {
+      text-align: center; padding: 20px 14px; color: var(--muted); font-size: 0.9rem;
+    }
+    .spinner {
+      width: 24px; height: 24px; border: 3px solid #cbd5e1;
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Cards & Result */
+    .summary {
+      background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text);
+      padding: 13px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.5;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-ok {
+      background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text);
+      text-align: center; padding: 22px 16px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; background: #eff6ff; color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .meta { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .warn-box {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      color: var(--warn-text); border-radius: 10px; padding: 11px 12px; margin-top: 10px;
+      font-size: 0.88rem; line-height: 1.5;
+    }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-link, .btn-wa {
+      display: inline-block; padding: 9px 14px; color: #fff;
+      text-decoration: none; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+    }
+    .btn-link { background: var(--primary); }
+    .btn-link:hover { background: var(--primary-hover); }
+    .btn-wa { background: var(--wa); }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .btn-refresh {
+      background: transparent; color: var(--primary); border: 1px solid var(--primary);
+      padding: 7px 12px; font-size: 0.82rem; margin-top: 8px;
+    }
+    .btn-refresh:hover { background: #eff6ff; }
+
+    /* Accordion Catatan Penting */
+    details.info-card {
+      background: var(--info-bg); border: 1px solid var(--info-border);
+      color: var(--info-text); border-radius: 14px; padding: 14px 16px;
+      margin-top: 14px; font-size: 0.88rem; line-height: 1.55;
+    }
+    details.info-card summary {
+      font-weight: 700; font-size: 0.96rem; color: var(--primary);
+      cursor: pointer; list-style: none; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    details.info-card summary::-webkit-details-marker { display: none; }
+    details.info-card summary::after { content: "▾"; font-size: 1rem; }
+    details[open].info-card summary::after { content: "▴"; }
+    .info-body { margin-top: 12px; }
+    .info-body ol { margin: 0 0 10px; padding-left: 18px; }
+    .info-body li { margin-bottom: 5px; }
+    .footer-help { text-align: center; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Cek Presensi & Tugas Pengganti IL 63</h1>
+      <p>Portal cek status kegiatan PPAMB Insan Legian (IL) Semester 1.</p>
+    </header>
+
+    <!-- 1. COUNTDOWN DEADLINE -->
+    <div class="countdown-card">
+      <div class="countdown-title">⏳ Batas Akhir Pengerjaan Semester 1</div>
+      <div class="countdown-sub">Deadline: <b>31 Januari 2027, 23.59 WIB</b></div>
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cd-days">--</div><div class="cd-label">Hari</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-hours">--</div><div class="cd-label">Jam</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-minutes">--</div><div class="cd-label">Menit</div></div>
+        <div class="cd-box"><div class="cd-num" id="cd-seconds">--</div><div class="cd-label">Detik</div></div>
+      </div>
+      <noscript><div style="margin-top:8px;font-size:0.84rem;">Aktifkan JavaScript di browser untuk melihat hitung mundur langsung.</div></noscript>
+    </div>
+
+    <!-- 2. KOTAK PENCARIAN -->
+    <div class="search-box">
+      <label class="search-label" for="nim-input">Masukkan NIM Lengkap (contoh: M0401261038)</label>
+      <div class="search-row">
+        <input type="text" id="nim-input" placeholder="Ketik 11 digit NIM..." maxlength="15" autocomplete="off" />
+        <button id="btn-cek" onclick="cekNIM()">Cek Status</button>
+      </div>
+      <div class="search-hint">
+        Untuk menjaga privasi, pencarian hanya menggunakan <b>NIM lengkap</b>. Update data maksimal setiap 5 menit sekali.
+      </div>
+    </div>
+
+    <!-- 3. HASIL PENCARIAN -->
+    <div id="result"></div>
+
+    <!-- 4. CATATAN PENTING -->
+    <details class="info-card" open>
+      <summary>📌 Catatan Penting</summary>
+      <div class="info-body">
+        <ol>
+          <li>Nama yang tercantum adalah Insan Legian (IL) yang <b>belum tercatat presensi</b> dan <b>belum mengumpulkan tugas pengganti</b>.</li>
+          <li>Untuk menjaga nilai tetap baik, IL wajib menyelesaikan tugas pengganti sebelum tenggat waktu <b>31 Januari 2027 (23.59 WIB)</b> untuk kegiatan Semester 1.</li>
+          <li>Jika melewati batas waktu yang ditentukan, nilai untuk kegiatan tersebut akan menjadi <b>0</b>.</li>
+          <li>Jika ada kendala atau data yang tidak sesuai, silakan hubungi <b>BARISTA</b> melalui tombol WhatsApp di bawah ini.</li>
+        </ol>
+      </div>
+    </details>
+
+    <!-- 5. TOMBOL WHATSAPP BARISTA -->
+    <div class="footer-help">
+      <a class="btn-wa" id="wa-global" href="https://wa.me/6281312505128" target="_blank">💬 Tanya / Lapor Kendala ke BARISTA</a>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "PASTE_URL_APPS_SCRIPT_IL_DI_SINI";
+    const DEADLINE_ISO = "2027-01-31T23:59:59+07:00";
+    const WA_NUMBER = "6281312505128";
+
+    function updateCountdown() {
+      const target = new Date(DEADLINE_ISO).getTime();
+      const now = Date.now();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById("countdown-grid").innerHTML =
+          `<div style="grid-column: 1 / -1; font-weight:700; padding:8px; background:rgba(255,255,255,0.2); border-radius:10px;">⛔ Batas waktu Semester 1 telah berakhir.</div>`;
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-seconds").textContent = String(s).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    async function cekNIM() {
+      const inputEl = document.getElementById("nim-input");
+      const btn = document.getElementById("btn-cek");
+      const resDiv = document.getElementById("result");
+      const nim = inputEl.value.trim().toUpperCase();
+
+      if (nim.length < 8) {
+        resDiv.innerHTML = `<div class="card" style="color:#9a3412;background:#fff7ed;border-color:#fdba74;">Mohon masukkan <b>NIM lengkap</b> dengan benar.</div>`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mengecek...";
+      resDiv.innerHTML = `<div class="status"><div class="spinner"></div>Mengecek data untuk NIM <b>${nim}</b>...</div>`;
+
+      try {
+        const res = await fetch(`${API_URL}?nim=${encodeURIComponent(nim)}`);
+        if (!res.ok) throw new Error("Network error");
+        const json = await res.json();
+        const matches = json.data || [];
+
+        if (matches.length === 0) {
+          const waMsg = encodeURIComponent(`Halo BARISTA, saya Insan Legian (NIM: ${nim}) ingin memastikan status presensi PPAMB.`);
+          document.getElementById("wa-global").href = `https://wa.me/${WA_NUMBER}?text=${waMsg}`;
+
+          resDiv.innerHTML = `
+            <div class="card card-ok">
+              <h3 style="margin:0 0 6px;">Aman & Tidak Ada Tunggakan! ✅</h3>
+              <p style="margin:0; font-size:0.9rem;">Tidak ditemukan tunggakan presensi maupun tugas pengganti untuk NIM <b>${nim}</b>.</p>
+              <p style="margin:8px 0 0; font-size:0.8rem; opacity:0.85;">Pastikan NIM yang kamu ketik sudah sesuai dengan data di SIAMI/Asrama.</p>
+            </div>`;
+          return;
+        }
+
+        const first = matches[0];
+        const waMsg = encodeURIComponent(`Halo BARISTA, saya ${first.nama} (${first.nim}, Kelas ${first.kelas}) ingin bertanya terkait tunggakan presensi IL (${matches.length} kegiatan).`);
+        document.getElementById("wa-global").href = `https://wa.me/${WA_NUMBER}?text=${waMsg}`;
+
+        let html = `
+          <div class="summary">
+            Ditemukan <b>${matches.length} kegiatan</b> belum tercatat presensi / tugas pengganti untuk:<br>
+            <b>${first.nama}</b> (${first.nim}) ${first.kelas ? `— Kelas <b>${first.kelas}</b>` : ""}
+            <br>
+            <button class="btn-refresh" onclick="cekNIM()">↻ Refresh Data Terbaru</button>
+          </div>
+        `;
+
+        matches.forEach(item => {
+          html += `
+            <div class="card">
+              <span class="badge">${item.bulan}</span>
+              <h3 style="margin:0 0 2px; font-size:1.05rem;">${item.kegiatan}</h3>
+              <div class="meta">Status: Belum presensi & belum ada tugas pengganti</div>
+              <div class="warn-box">
+                <b>Tindak lanjut:</b><br>
+                ${item.instruksi}
+                ${item.link ? `<div class="action-row"><a class="btn-link" href="${item.link}" target="_blank">Kumpul Tugas di Sini →</a></div>` : ""}
+              </div>
+            </div>
+          `;
+        });
+
+        resDiv.innerHTML = html;
+      } catch (err) {
+        resDiv.innerHTML = `<div class="card" style="color:#991b1b;background:#fef2f2;border-color:#fecaca;">Gagal memuat data. Periksa koneksi internetmu atau coba lagi beberapa saat lagi.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Cek Status";
+      }
+    }
+
+    document.getElementById("nim-input").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") cekNIM();
+    });
+  </script>
+</body>
+</html>
